@@ -8,6 +8,7 @@ import android.os.Looper;
 import android.view.MotionEvent;
 
 import androidx.activity.EdgeToEdge;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -166,17 +167,28 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.btnCI).setOnClickListener(v ->
                 startActivity(new Intent(this, activity_cinema_info.class)));
 
-        // Bottom bar buttons
-        findViewById(R.id.button5).setOnClickListener(v ->
-                startActivity(new Intent(this, activity_cinema_info.class)));
+        // Open Cinema Info when its bottom button is tapped.
+        findViewById(R.id.button5).setOnClickListener(view -> {
+            Intent intent = new Intent(this, activity_cinema_info.class);
+            // Go back to the existing screen if it is already open.
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            startActivity(intent);
+        });
 
-        findViewById(R.id.button8).setOnClickListener(v ->
-                startActivity(new Intent(this, activity_ticket_calculator.class)));
+        // Open Ticket Calculator when its bottom button is tapped.
+        findViewById(R.id.button8).setOnClickListener(view -> {
+            Intent intent = new Intent(this, activity_ticket_calculator.class);
+            // Go back to the existing screen if it is already open.
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            startActivity(intent);
+        });
 
-        findViewById(R.id.button9).setOnClickListener(v ->
-                startActivity(new Intent(this, activity_film_listings.class)));
-
-//        findViewById(R.id.button10).setOnClickListener(v ->
-//                startActivity(new Intent(this, HelpActivity.class)));
+        // Open Film Listings when its bottom button is tapped.
+        findViewById(R.id.button9).setOnClickListener(view -> {
+            Intent intent = new Intent(this, activity_film_listings.class);
+            // Go back to the existing screen if it is already open.
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            startActivity(intent);
+        });
     }
 }
