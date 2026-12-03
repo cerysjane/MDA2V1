@@ -69,8 +69,8 @@
                     android:lineSpacingExtra="4dp"
                     android:padding="12dp"
                     android:text="Phone: 028 0000 0000
-Email: info@cinema.example
-Address: High Street, Bangor"
+                    Email: darlingFilmhouse@cinema.com
+                    Address: 40 High Street, Bangor"
                     android:textColor="@color/white"
                     android:visibility="gone" />
 
@@ -123,7 +123,7 @@ Address: High Street, Bangor"
                     android:background="#66000000"
                     android:lineSpacingExtra="4dp"
                     android:padding="12dp"
-                    android:text="Terms and conditions, booking policy and accessibility policy."
+                    android:text="Cinema Terms &amp; Conditions\n\nBy purchasing a ticket or using our cinema facilities, you agree to the following:\n\nBookings: All tickets are subject to availability. Please check your booking details before payment.\n\nRefunds: Tickets are non-refundable unless a screening is cancelled or otherwise required by law.\n\nAdmission: Valid tickets must be presented on arrival. Age restrictions apply to film classifications.\n\nLate Arrivals: Late entry may be refused once a screening has started.\n\nConduct: Disruptive behaviour, mobile phone use and unauthorised recording during screenings are prohibited.\n\nFood &amp; Drink: Outside food and drink may be restricted.\n\nPersonal Belongings: Customers are responsible for their own belongings.\n\nChanges: We reserve the right to amend screening times or cancel screenings where necessary.\n\nPrivacy: Personal information is handled in accordance with our Privacy Policy.\n\nBy continuing with your booking, you confirm that you have read and agree to these Terms &amp; Conditions.\n\nFor questions, please contact our cinema team."
                     android:textColor="@color/white"
                     android:visibility="gone" />
 

@@ -48,9 +48,8 @@ public class activity_ticket_calculator extends AppCompatActivity {
         // Show Help in a pop-up on the current screen.
         findViewById(R.id.navHelp).setOnClickListener(view -> {
             new AlertDialog.Builder(this)
-                    .setTitle(R.string.help)
-                    .setMessage("Browse films in Film Listings, check prices in Ticket Calculator, "
-                            + "or find opening hours in Cinema Info.")
+                    .setTitle("Need Help?")
+                    .setMessage("Welcome to our Cinema App! Here's a quick guide to help you use the app.\n\nMovie Bookings\n\nBrowse the available movies.\nSelect a movie to view its details.\nChoose your preferred screening time.\nSelect the number of tickets you would like to book.\nConfirm your booking to view your booking summary.\n\nTicket Calculator\n\nEnter the number of adult and child tickets.\nThe calculator will work out the total ticket cost.\nCheck your total before proceeding.\n\nMock Bookings\n\nPlease note that all bookings are for demonstration purposes only.\nNo real tickets will be issued.\nNo actual payments will be taken.\n\nNeed More Help?\n\nIf you experience any issues using the app, please try restarting it.\n\nThank you for using our Cinema App!")
                     .setPositiveButton(android.R.string.ok, null)
                     .show();
         });

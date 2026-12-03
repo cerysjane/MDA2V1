@@ -111,7 +111,7 @@
             app:cornerRadius="0dp" />
 
         <Button
-            android:id="@+id/button10"
+            android:id="@+id/btnNavHelp"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"

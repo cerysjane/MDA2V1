@@ -167,6 +167,15 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.btnCI).setOnClickListener(v ->
                 startActivity(new Intent(this, activity_cinema_info.class)));
 
+        // Show Help in a pop-up on the current screen.
+        findViewById(R.id.btnNavHelp).setOnClickListener(view -> {
+            new AlertDialog.Builder(this)
+                    .setTitle("Need Help?")
+                    .setMessage("Welcome to our Cinema App! Here's a quick guide to help you use the app.\n\nMovie Bookings\n\nBrowse the available movies.\nSelect a movie to view its details.\nChoose your preferred screening time.\nSelect the number of tickets you would like to book.\nConfirm your booking to view your booking summary.\n\nTicket Calculator\n\nEnter the number of adult and child tickets.\nThe calculator will work out the total ticket cost.\nCheck your total before proceeding.\n\nMock Bookings\n\nPlease note that all bookings are for demonstration purposes only.\nNo real tickets will be issued.\nNo actual payments will be taken.\n\nNeed More Help?\n\nIf you experience any issues using the app, please try restarting it.\n\nThank you for using our Cinema App!")
+                    .setPositiveButton(android.R.string.ok, null)
+                    .show();
+        });
+
         // Open Cinema Info when its bottom button is tapped.
         findViewById(R.id.button5).setOnClickListener(view -> {
             Intent intent = new Intent(this, activity_cinema_info.class);
@@ -190,5 +199,7 @@ public class MainActivity extends AppCompatActivity {
             intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
             startActivity(intent);
         });
+
+
     }
 }
