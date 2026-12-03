@@ -1,3 +1,4 @@
+
 package com.example.mda2;
 
 import android.content.Intent;
@@ -21,135 +22,252 @@ import java.util.Locale;
 
 public class activity_film_listings extends AppCompatActivity {
 
-    // Store the films together so the cards and matcher use the same data.
+    // Store the film information in an array.
+    // More films can be added to this array later.
     private final Film[] films = {
+
             new Film(
-                    "The Hunger Games", "Action", "12A", "142 min",
-                    "When Katniss Everdeen takes her sister’s place in a televised fight "
-                            + "to the death, she must outsmart 23 rivals and a regime "
-                            + "that turns survival into entertainment.",
+                    "The Hunger Games",
+                    "Action",
+                    "12A",
+                    "142 min",
+                    "Katniss Everdeen takes her sister's place "
+                            + "in a televised competition where "
+                            + "she must fight to survive.",
                     R.drawable.image1
             ),
+
             new Film(
-                    "The Wrong Train", "Comedy", "PG", "90 min",
-                    "Two friends board the wrong train and spend the day trying to get home.",
+                    "The Wrong Train",
+                    "Comedy",
+                    "PG",
+                    "90 min",
+                    "Two friends board the wrong train and "
+                            + "spend the day trying to get home.",
                     android.R.drawable.ic_menu_gallery
             )
     };
 
+    // Variables used for the movie matcher.
+    private LinearLayout filmCards;
+    private EditText searchBox;
+    private Spinner categoryBox;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+
         super.onCreate(savedInstanceState);
+
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_film_listings);
 
-        // Open Cinema Info when its bottom button is tapped.
-        findViewById(R.id.navCinemaInfo).setOnClickListener(view -> {
-            Intent intent = new Intent(this, activity_cinema_info.class);
-            // Go back to the existing screen if it is already open.
-            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-            startActivity(intent);
-        });
+        // Keep the layout clear of the phone's system bars.
+        ViewCompat.setOnApplyWindowInsetsListener(
+                findViewById(R.id.main), (view, insets) -> {
 
-        // Open Ticket Calculator when its bottom button is tapped.
-        findViewById(R.id.navTicketCalculator).setOnClickListener(view -> {
-            Intent intent = new Intent(this, activity_ticket_calculator.class);
-            // Go back to the existing screen if it is already open.
-            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-            startActivity(intent);
-        });
+                    Insets bars = insets.getInsets(
+                            WindowInsetsCompat.Type.systemBars());
 
-        // Stay on this screen when its own tab is selected.
+                    view.setPadding(bars.left, bars.top,
+                            bars.right, bars.bottom);
+
+                    return insets;
+                });
+
+        // Find the views used for the film listings.
+        filmCards = findViewById(R.id.filmCards);
+        searchBox = findViewById(R.id.etSearch);
+        categoryBox = findViewById(R.id.spinnerCategory);
+
+        // Display all films when the page first opens.
+        displayAllFilms();
+
+        // Search for films using the selected category and text.
+        findViewById(R.id.btnMovieMatcher)
+                .setOnClickListener(view -> {
+
+                    String search = searchBox.getText()
+                            .toString().trim();
+
+                    String category = categoryBox
+                            .getSelectedItem().toString();
+
+                    findMovieMatch(search, category);
+                });
+
+        // Return to the full list of films.
+        findViewById(R.id.btnClearSearch)
+                .setOnClickListener(view -> {
+
+                    searchBox.setText("");
+                    categoryBox.setSelection(0);
+
+                    displayAllFilms();
+                });
+
+        // Open the cinema information page.
+        findViewById(R.id.navCinemaInfo)
+                .setOnClickListener(view ->
+                        openPage(activity_cinema_info.class));
+
+        // Open the ticket calculator page.
+        findViewById(R.id.navTicketCalculator)
+                .setOnClickListener(view ->
+                        openPage(activity_ticket_calculator.class));
+
+        // Disable the current page's navigation button.
         findViewById(R.id.navFilmListings).setEnabled(false);
 
-        // Show Help in a pop-up on the current screen.
-        findViewById(R.id.navHelp).setOnClickListener(view -> {
-            new AlertDialog.Builder(this)
-                    .setTitle("Need Help?")
-                    .setMessage("Welcome to our Cinema App! Here's a quick guide to help you use the app.\n\nMovie Bookings\n\nBrowse the available movies.\nSelect a movie to view its details.\nChoose your preferred screening time.\nSelect the number of tickets you would like to book.\nConfirm your booking to view your booking summary.\n\nTicket Calculator\n\nEnter the number of adult and child tickets.\nThe calculator will work out the total ticket cost.\nCheck your total before proceeding.\n\nMock Bookings\n\nPlease note that all bookings are for demonstration purposes only.\nNo real tickets will be issued.\nNo actual payments will be taken.\n\nNeed More Help?\n\nIf you experience any issues using the app, please try restarting it.\n\nThank you for using our Cinema App!")
-                    .setPositiveButton(android.R.string.ok, null)
-                    .show();
-        });
-
-        // Keep the screen content clear of the status and navigation bars.
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (view, insets) -> {
-            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
-            return insets;
-        });
-
-        // Make one card for every film in the array.
-        LinearLayout filmCards = findViewById(R.id.filmCards);
-        for (Film film : films) {
-            addFilmCard(filmCards, film);
-        }
-
-        EditText searchBox = findViewById(R.id.etSearch);
-        Spinner categoryBox = findViewById(R.id.spinnerCategory);
-
-        // Read the current search and category when the button is tapped.
-        findViewById(R.id.btnMovieMatcher).setOnClickListener(view -> {
-            String search = searchBox.getText().toString().trim();
-            String category = categoryBox.getSelectedItem().toString();
-            findMovieMatch(search, category);
-        });
+        // Display the help information.
+        findViewById(R.id.navHelp)
+                .setOnClickListener(view -> showHelp());
     }
 
-    private void addFilmCard(LinearLayout filmCards, Film film) {
-        // Create a view from the card XML so we can fill in its fields.
-        View card = getLayoutInflater().inflate(R.layout.item_film_card, filmCards, false);
+    // Display every film stored in the array.
+    private void displayAllFilms() {
 
+        // Remove old cards so they are not displayed twice.
+        filmCards.removeAllViews();
+
+        for (Film film : films) {
+
+            addFilmCard(filmCards, film);
+        }
+    }
+
+    // Create a card using the film card XML layout.
+    private void addFilmCard(LinearLayout container, Film film) {
+
+        View card = getLayoutInflater().inflate(
+                R.layout.item_film_card, container, false);
+
+        // Find the views inside the film card.
         ImageView poster = card.findViewById(R.id.ivPoster);
+
         TextView title = card.findViewById(R.id.tvFilmTitle);
+
         TextView genre = card.findViewById(R.id.tvFilmGenre);
+
         TextView age = card.findViewById(R.id.tvFilmAge);
+
         TextView runtime = card.findViewById(R.id.tvFilmRuntime);
 
+        // Display the information for the current film.
         poster.setImageResource(film.posterId);
+        poster.setContentDescription(film.title + " poster");
+
         title.setText(film.title);
         genre.setText(film.genre);
         age.setText(film.age);
         runtime.setText(film.runtime);
 
-        // Open the film shown on this card, then add the card to the screen.
+        // Open the correct film when its card is selected.
         card.setOnClickListener(view -> openFilm(film));
-        filmCards.addView(card);
+
+        // Add the completed card to the layout.
+        container.addView(card);
     }
 
+    // Search the film array for matching films.
     private void findMovieMatch(String search, String category) {
-        // Use lowercase so searches like "hunger" and "HUNGER" work the same way.
+
+        // Clear the previous film cards.
+        filmCards.removeAllViews();
+
+        int matchCount = 0;
+
+        // Lowercase allows searches such as HUNGER and hunger.
         String searchLower = search.toLowerCase(Locale.ROOT);
 
         for (Film film : films) {
-            boolean titleMatches = film.title.toLowerCase(Locale.ROOT).contains(searchLower);
-            boolean categoryMatches = category.equals("All") || category.equals(film.genre);
 
-            // Open the first film that passes both checks and stop searching.
+            boolean titleMatches = film.title
+                    .toLowerCase(Locale.ROOT)
+                    .contains(searchLower);
+
+            boolean categoryMatches =
+                    category.equalsIgnoreCase("All")
+                            || category.equalsIgnoreCase(film.genre);
+
+            // Add every film which matches both conditions.
             if (titleMatches && categoryMatches) {
-                openFilm(film);
-                return;
+
+                addFilmCard(filmCards, film);
+                matchCount++;
             }
         }
 
-        // Reaching this line means the loop found no matching film.
-        Toast.makeText(this, "No films match your search and category.",
-                Toast.LENGTH_SHORT).show();
+        // Tell the user if no matching films were found.
+        if (matchCount == 0) {
+
+            TextView message = new TextView(this);
+
+            message.setText("No films match your search.");
+            message.setTextColor(
+                    getColor(android.R.color.white));
+
+            message.setTextSize(16);
+
+            filmCards.addView(message);
+
+            Toast.makeText(this,
+                    "Try another film or category.",
+                    Toast.LENGTH_SHORT).show();
+
+        } else {
+
+            Toast.makeText(this,
+                    matchCount + " film(s) found.",
+                    Toast.LENGTH_SHORT).show();
+        }
     }
 
+    // Send the selected film's information to the details page.
     private void openFilm(Film film) {
-        // Send the selected film's text and poster ID to Film Details.
-        Intent filmIntent = new Intent(this, activity_film_details.class);
-        filmIntent.putExtra("filmTitle", film.title);
-        filmIntent.putExtra("filmGenre", film.genre);
-        filmIntent.putExtra("filmAge", film.age);
-        filmIntent.putExtra("filmRuntime", film.runtime);
-        filmIntent.putExtra("filmDescription", film.description);
-        filmIntent.putExtra("filmPoster", film.posterId);
-        startActivity(filmIntent);
+
+        Intent intent = new Intent(
+                this, activity_film_details.class);
+
+        intent.putExtra("filmTitle", film.title);
+        intent.putExtra("filmGenre", film.genre);
+        intent.putExtra("filmAge", film.age);
+        intent.putExtra("filmRuntime", film.runtime);
+        intent.putExtra("filmDescription", film.description);
+        intent.putExtra("filmPoster", film.posterId);
+
+        startActivity(intent);
     }
 
-    // A Film object keeps all the information for one film together.
+    // Open another page using the bottom navigation.
+    private void openPage(Class<?> page) {
+
+        Intent intent = new Intent(this, page);
+
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP
+                | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+
+        startActivity(intent);
+    }
+
+    // Show instructions for using the film listings.
+    private void showHelp() {
+
+        new AlertDialog.Builder(this)
+                .setTitle("Need Help?")
+                .setMessage(
+                        "Browse the available films below.\n\n"
+                                + "Use the search box to find a film by name.\n\n"
+                                + "Select a category and press Movie Matcher "
+                                + "to find matching films.\n\n"
+                                + "Press Show All Films to clear your search.\n\n"
+                                + "Select a film card to view its details.")
+                .setPositiveButton("OK", null)
+                .show();
+    }
+
+    // A class used to store the information for each film.
     private static class Film {
+
         final String title;
         final String genre;
         final String age;
@@ -157,9 +275,10 @@ public class activity_film_listings extends AppCompatActivity {
         final String description;
         final int posterId;
 
-        Film(String title, String genre, String age, String runtime,
-             String description, int posterId) {
-            // Copy the values passed in when the film is created.
+        // Constructor used when adding a new film.
+        Film(String title, String genre, String age,
+             String runtime, String description, int posterId) {
+
             this.title = title;
             this.genre = genre;
             this.age = age;

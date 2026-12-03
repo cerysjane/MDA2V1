@@ -129,6 +129,19 @@
             android:text="@string/help"
             android:textSize="13sp"
             app:cornerRadius="0dp" />
+
+
+        <!-- Clears the search and displays all films again. -->
+        <Button
+            android:id="@+id/btnClearSearch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:backgroundTint="#41850C0C"
+            android:text="Show All Films" />
+
+
+
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

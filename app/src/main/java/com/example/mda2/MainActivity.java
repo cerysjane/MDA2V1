@@ -1,11 +1,10 @@
 
 package com.example.mda2;
 
-import android.annotation.SuppressLint;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.view.MotionEvent;
+import android.content.Intent;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AlertDialog;
@@ -14,8 +13,6 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.RecyclerView;
-import android.content.Intent;
-import android.widget.Button;
 
 import com.google.android.material.carousel.CarouselLayoutManager;
 
@@ -24,19 +21,19 @@ import java.util.List;
 
 public class MainActivity extends AppCompatActivity {
 
-    // UI components
+    // Variables used for the movie carousel.
     private RecyclerView carouselRecyclerView;
     private CarouselAdapter adapter;
 
-    // Carousel settings
     private int currentIndex = 0;
+
+    // Change the carousel image every 3 seconds.
     private static final int AUTO_SCROLL_INTERVAL = 3000;
 
-    // Handler for automatic scrolling
     private final Handler autoScrollHandler =
             new Handler(Looper.getMainLooper());
 
-    // Automatically scroll to the next image
+    // Moves the carousel to the next movie image.
     private final Runnable autoScrollRunnable = new Runnable() {
         @Override
         public void run() {
@@ -45,7 +42,9 @@ public class MainActivity extends AppCompatActivity {
                 return;
             }
 
-            currentIndex = (currentIndex + 1) % adapter.getItemCount();
+            // Go back to the first image after the last image.
+            currentIndex = (currentIndex + 1)
+                    % adapter.getItemCount();
 
             carouselRecyclerView.smoothScrollToPosition(currentIndex);
 
@@ -53,61 +52,35 @@ public class MainActivity extends AppCompatActivity {
         }
     };
 
-    // Start automatic scrolling
-    private void startAutoScroll() {
-        stopAutoScroll();
-
-        if (adapter != null && adapter.getItemCount() > 1) {
-            autoScrollHandler.postDelayed(
-                    autoScrollRunnable,
-                    AUTO_SCROLL_INTERVAL
-            );
-        }
-    }
-
-    // Stop automatic scrolling
-    private void stopAutoScroll() {
-        autoScrollHandler.removeCallbacks(autoScrollRunnable);
-    }
-
-    @Override
-    protected void onResume() {
-        super.onResume();
-        startAutoScroll();
-    }
-
-    @Override
-    protected void onPause() {
-        super.onPause();
-        stopAutoScroll();
-    }
-
-    @Override
-    protected void onDestroy() {
-        super.onDestroy();
-        stopAutoScroll();
-    }
-
-    @SuppressLint("ClickableViewAccessibility")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // Enable edge-to-edge display
         EdgeToEdge.enable(this);
-
         setContentView(R.layout.activity_home);
 
-        // Initialize RecyclerView
+        // Make sure the phone's system bars don't cover the layout.
+        ViewCompat.setOnApplyWindowInsetsListener(
+                findViewById(R.id.main), (view, insets) -> {
+
+                    Insets bars = insets.getInsets(
+                            WindowInsetsCompat.Type.systemBars());
+
+                    view.setPadding(bars.left, bars.top,
+                            bars.right, bars.bottom);
+
+                    return insets;
+                });
+
+        // Find the carousel in the XML layout.
         carouselRecyclerView = findViewById(R.id.RecyclerView);
 
-        // Configure carousel layout manager
-        CarouselLayoutManager carouselLayoutManager =
+        CarouselLayoutManager layoutManager =
                 new CarouselLayoutManager();
 
-        carouselRecyclerView.setLayoutManager(carouselLayoutManager);
+        carouselRecyclerView.setLayoutManager(layoutManager);
 
-        // Load carousel images
+        // Store the five movie images in a list.
         List<Integer> images = Arrays.asList(
                 R.drawable.image1,
                 R.drawable.image2,
@@ -116,90 +89,160 @@ public class MainActivity extends AppCompatActivity {
                 R.drawable.image5
         );
 
-        // Initialize and attach adapter
+        // Connect the images to the carousel.
         adapter = new CarouselAdapter(images);
         carouselRecyclerView.setAdapter(adapter);
 
-        // Pause auto-scroll while the user interacts
-        carouselRecyclerView.setOnTouchListener((view, event) -> {
+        // Pause automatic scrolling when the user swipes.
+        carouselRecyclerView.addOnScrollListener(
+                new RecyclerView.OnScrollListener() {
 
-            switch (event.getAction()) {
+                    @Override
+                    public void onScrollStateChanged(
+                            RecyclerView recyclerView, int newState) {
 
-                case MotionEvent.ACTION_DOWN:
-                    stopAutoScroll();
-                    break;
+                        super.onScrollStateChanged(recyclerView, newState);
 
-                case MotionEvent.ACTION_UP:
-                case MotionEvent.ACTION_CANCEL:
-                    startAutoScroll();
-                    break;
-            }
+                        if (newState == RecyclerView.SCROLL_STATE_DRAGGING) {
+                            stopAutoScroll();
+                        }
 
-            return false;
-        });
+                        if (newState == RecyclerView.SCROLL_STATE_IDLE) {
 
-        // Handle system window insets
-        ViewCompat.setOnApplyWindowInsetsListener(
-                findViewById(R.id.main),
-                (view, insets) -> {
+                            // Find the image closest to the middle.
+                            int closestDistance = Integer.MAX_VALUE;
 
-                    Insets systemBars = insets.getInsets(
-                            WindowInsetsCompat.Type.systemBars()
-                    );
+                            int centre = recyclerView.getWidth() / 2;
 
-                    view.setPadding(
-                            systemBars.left,
-                            systemBars.top,
-                            systemBars.right,
-                            systemBars.bottom
-                    );
+                            for (int i = 0;
+                                 i < recyclerView.getChildCount(); i++) {
 
-                    return insets;
-                }
-        );
-        // Main buttons
-        findViewById(R.id.btnFL).setOnClickListener(v ->
-                startActivity(new Intent(this, activity_film_listings.class)));
+                                android.view.View child =
+                                        recyclerView.getChildAt(i);
 
-        findViewById(R.id.btnTPC).setOnClickListener(v ->
-                startActivity(new Intent(this, activity_ticket_calculator.class)));
+                                int childCentre =
+                                        (child.getLeft() + child.getRight()) / 2;
 
-        findViewById(R.id.btnCI).setOnClickListener(v ->
-                startActivity(new Intent(this, activity_cinema_info.class)));
+                                int distance =
+                                        Math.abs(centre - childCentre);
 
-        // Show Help in a pop-up on the current screen.
-        findViewById(R.id.btnNavHelp).setOnClickListener(view -> {
-            new AlertDialog.Builder(this)
-                    .setTitle("Need Help?")
-                    .setMessage("Welcome to our Cinema App! Here's a quick guide to help you use the app.\n\nMovie Bookings\n\nBrowse the available movies.\nSelect a movie to view its details.\nChoose your preferred screening time.\nSelect the number of tickets you would like to book.\nConfirm your booking to view your booking summary.\n\nTicket Calculator\n\nEnter the number of adult and child tickets.\nThe calculator will work out the total ticket cost.\nCheck your total before proceeding.\n\nMock Bookings\n\nPlease note that all bookings are for demonstration purposes only.\nNo real tickets will be issued.\nNo actual payments will be taken.\n\nNeed More Help?\n\nIf you experience any issues using the app, please try restarting it.\n\nThank you for using our Cinema App!")
-                    .setPositiveButton(android.R.string.ok, null)
-                    .show();
-        });
+                                int position =
+                                        recyclerView.getChildAdapterPosition(child);
 
-        // Open Cinema Info when its bottom button is tapped.
-        findViewById(R.id.button5).setOnClickListener(view -> {
-            Intent intent = new Intent(this, activity_cinema_info.class);
-            // Go back to the existing screen if it is already open.
-            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-            startActivity(intent);
-        });
+                                if (distance < closestDistance
+                                        && position != RecyclerView.NO_POSITION) {
 
-        // Open Ticket Calculator when its bottom button is tapped.
-        findViewById(R.id.button8).setOnClickListener(view -> {
-            Intent intent = new Intent(this, activity_ticket_calculator.class);
-            // Go back to the existing screen if it is already open.
-            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-            startActivity(intent);
-        });
+                                    closestDistance = distance;
+                                    currentIndex = position;
+                                }
+                            }
 
-        // Open Film Listings when its bottom button is tapped.
-        findViewById(R.id.button9).setOnClickListener(view -> {
-            Intent intent = new Intent(this, activity_film_listings.class);
-            // Go back to the existing screen if it is already open.
-            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-            startActivity(intent);
-        });
+                            if (hasWindowFocus()) {
+                                startAutoScroll();
+                            }
+                        }
+                    }
+                });
 
+        // Main navigation buttons.
+        findViewById(R.id.btnFL).setOnClickListener(view ->
+                openPage(activity_film_listings.class));
 
+        findViewById(R.id.btnTPC).setOnClickListener(view ->
+                openPage(activity_ticket_calculator.class));
+
+        findViewById(R.id.btnCI).setOnClickListener(view ->
+                openPage(activity_cinema_info.class));
+
+        // Bottom navigation buttons.
+        findViewById(R.id.button5).setOnClickListener(view ->
+                openPage(activity_cinema_info.class));
+
+        findViewById(R.id.button8).setOnClickListener(view ->
+                openPage(activity_ticket_calculator.class));
+
+        findViewById(R.id.button9).setOnClickListener(view ->
+                openPage(activity_film_listings.class));
+
+        // Open the help information as a pop-up.
+        findViewById(R.id.btnNavHelp).setOnClickListener(view ->
+                showHelp());
+    }
+
+    // This method opens the page selected by the user.
+    private void openPage(Class<?> page) {
+
+        Intent intent = new Intent(this, page);
+
+        // Avoid opening unnecessary copies of the same page.
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP
+                | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+
+        startActivity(intent);
+    }
+
+    // Display information about how to use the app.
+    private void showHelp() {
+
+        new AlertDialog.Builder(this)
+                .setTitle("Need Help?")
+                .setMessage(
+                        "Welcome to our Cinema App!\n\n"
+                                + "Film Listings\n"
+                                + "Browse the available films and select a film "
+                                + "to view its details.\n\n"
+                                + "Movie Matcher\n"
+                                + "Search for a film by its name or category.\n\n"
+                                + "Ticket Calculator\n"
+                                + "Select your ticket quantities to calculate "
+                                + "the total price.\n\n"
+                                + "Cinema Information\n"
+                                + "View our contact details, facilities and policies.\n\n"
+                                + "This app is for demonstration purposes only. "
+                                + "No real payments are taken.")
+                .setPositiveButton("OK", null)
+                .show();
+    }
+
+    // Start moving through the carousel images.
+    private void startAutoScroll() {
+
+        stopAutoScroll();
+
+        if (adapter != null && adapter.getItemCount() > 1) {
+
+            autoScrollHandler.postDelayed(
+                    autoScrollRunnable, AUTO_SCROLL_INTERVAL);
+        }
+    }
+
+    // Stop the carousel timer.
+    private void stopAutoScroll() {
+
+        autoScrollHandler.removeCallbacks(autoScrollRunnable);
+    }
+
+    // Restart the carousel when the user returns to the home page.
+    @Override
+    protected void onResume() {
+
+        super.onResume();
+        startAutoScroll();
+    }
+
+    // Stop scrolling when the user leaves the page.
+    @Override
+    protected void onPause() {
+
+        super.onPause();
+        stopAutoScroll();
+    }
+
+    // Remove the timer when the activity closes.
+    @Override
+    protected void onDestroy() {
+
+        super.onDestroy();
+        stopAutoScroll();
     }
 }
